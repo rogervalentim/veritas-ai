@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Apple HIG tokens — source: .claude/skills/apple-hig/design-tokens.md */
+@theme {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "Helvetica Neue", system-ui, sans-serif;
+  --font-mono:
+    "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Surfaces — macOS Elevated Dark */
+  --color-canvas: #141416;
+  --color-sidebar: #1c1c1e;
+  --color-surface: #242426;
+  --color-surface-elevated: #2c2c2e;
+  --color-separator: rgba(255, 255, 255, 0.09);
+
+  /* Surfaces — macOS Clean Light */
+  --color-canvas-light: #ffffff;
+  --color-sidebar-light: #f5f5f7;
+  --color-surface-light: #fbfbfd;
+  --color-separator-light: rgba(0, 0, 0, 0.08);
+
+  /* Labels */
+  --color-label-primary: #f5f5f7;
+  --color-label-secondary: #98989d;
+  --color-label-tertiary: #636366;
+
+  /* Apple system semantic colors (dark variants) */
+  --color-apple-blue: #0a84ff;
+  --color-apple-orange: #ff9f0a;
+  --color-apple-green: #30d158;
+  --color-apple-red: #ff453a;
+
+  /* Radii */
+  --radius-control: 8px;
+  --radius-card: 10px;
+  --radius-panel: 12px;
+}
+
+/* shadcn/ui semantic slots mapped onto the Apple tokens above */
+@theme inline {
+  --color-background: var(--color-canvas);
+  --color-foreground: var(--color-label-primary);
+  --color-muted: var(--color-surface);
+  --color-muted-foreground: var(--color-label-secondary);
+  --color-accent: var(--color-surface-elevated);
+  --color-accent-foreground: var(--color-label-primary);
+  --color-primary: var(--color-apple-blue);
+  --color-primary-foreground: #ffffff;
+  --color-destructive: var(--color-apple-red);
+  --color-border: var(--color-separator);
+  --color-input: var(--color-separator);
+  --color-ring: var(--color-apple-blue);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-card);
+  --radius-xl: var(--radius-panel);
+}
+
+/* Metrics, latency, tokens, IDs and JSON: SF Mono with tabular figures. */
+@utility metric {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-canvas font-sans text-label-primary antialiased;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-apple-blue/60;
+  }
+}
