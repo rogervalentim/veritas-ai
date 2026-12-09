@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { sessionSchema, stepSchema } from "@/shared/schemas/agent";
 
+/** The session the demo run belongs to. */
+export const ACTIVE_SESSION_ID = "ses_7f3a";
+
 // Parsed at load so mock data is held to the same contract the BFF will use.
 export const MOCK_RUN = z.array(stepSchema).parse([
   {

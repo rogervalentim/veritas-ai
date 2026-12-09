@@ -8,7 +8,8 @@ import type { Session, SessionStatus } from "@/shared/schemas/agent";
 import { formatDayTime } from "../format";
 import { SESSION_STATUS, runToSessionStatus } from "../status";
 import { useAgentStore } from "../useAgentStore";
-import { ACTIVE_SESSION_ID, useSessions } from "../useSessions";
+import { ACTIVE_SESSION_ID } from "../mocks";
+import { useSessions } from "../useSessions";
 
 type StatusFilter = "all" | SessionStatus;
 const ALL_AGENTS = "all";

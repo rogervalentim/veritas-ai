@@ -9,7 +9,6 @@ import {
 import { segmentedItem, segmentedTrack } from "@/shared/components/ui/segmented-control";
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
 import { cn } from "@/shared/lib/utils";
-import { useMockPlayback } from "../useMockPlayback";
 import { Inspector } from "./Inspector";
 import { SessionSidebar } from "./SessionSidebar";
 import { Timeline } from "./Timeline";
@@ -18,7 +17,6 @@ import { Toolbar } from "./Toolbar";
 const handle = "bg-separator hover:bg-apple-blue/60 data-[separator=active]:bg-apple-blue";
 
 export function ConsoleShell() {
-  useMockPlayback();
   const desktop = useMediaQuery("(min-width: 1024px)");
 
   return (

@@ -10,6 +10,7 @@ export function Timeline() {
   const selectedStepId = useAgentStore((s) => s.selectedStepId);
   const status = useAgentStore((s) => s.status);
   const rejectionReason = useAgentStore((s) => s.rejectionReason);
+  const error = useAgentStore((s) => s.error);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -50,6 +51,11 @@ export function Timeline() {
         {status === "rejected" && (
           <p className="mt-4 rounded-card bg-apple-red/10 px-3.5 py-2.5 text-[13px] text-apple-red">
             Execução interrompida: {rejectionReason}
+          </p>
+        )}
+        {status === "failed" && (
+          <p role="alert" className="mt-4 rounded-card bg-apple-red/10 px-3.5 py-2.5 text-[13px] text-apple-red">
+            Falha na execução: {error}
           </p>
         )}
         <div ref={endRef} />

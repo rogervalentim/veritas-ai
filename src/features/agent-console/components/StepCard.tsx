@@ -4,6 +4,7 @@ import { memo, useEffect, useState } from "react";
 import { FileCheck2, Lightbulb, ShieldAlert, Wrench, type LucideIcon } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import type { Step, StepKind } from "@/shared/schemas/agent";
+import { decide } from "../agentRun";
 import { formatMs } from "../format";
 import { useAgentStore } from "../useAgentStore";
 
@@ -74,7 +75,11 @@ function StepBody({ step }: { step: Step }) {
             <span className="group-open:hidden">Mostrar raciocínio</span>
             <span className="hidden group-open:inline">Ocultar raciocínio</span>
           </summary>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-label-primary/90">{step.text}</p>
+          <StreamText
+            stepId={step.id}
+            fallback={step.text}
+            className="mt-1.5 text-[13px] leading-relaxed text-label-primary/90"
+          />
         </details>
       );
     case "TOOL_CALL":
@@ -86,11 +91,27 @@ function StepBody({ step }: { step: Step }) {
         <div className="space-y-3">
           <ConfidenceMeter value={step.confidence} />
           {/* shortcut: plain pre-wrap text; render sanitized Markdown once the feedback stage adds a renderer */}
-          <p className="text-[13px] leading-relaxed whitespace-pre-wrap">{step.markdown}</p>
+          <StreamText
+            stepId={step.id}
+            fallback={step.markdown}
+            className="text-[13px] leading-relaxed whitespace-pre-wrap"
+          />
         </div>
       );
   }
 }
+
+interface StreamTextProps {
+  stepId: string;
+  fallback: string;
+  className: string;
+}
+
+// The only node subscribed to the token buffer: streaming re-renders this text, not the card around it.
+const StreamText = memo(function StreamText({ stepId, fallback, className }: StreamTextProps) {
+  const text = useAgentStore((s) => s.buffers[stepId]) ?? fallback;
+  return <p className={className}>{text}</p>;
+});
 
 function JsonBlock({ label, value }: { label: string; value: unknown }) {
   return (
@@ -131,25 +152,24 @@ interface HitlGateProps {
 function HitlGate({ stepId, reason, payload }: HitlGateProps) {
   const decision = useAgentStore((s) => s.decisions[stepId]);
   const pending = useAgentStore((s) => s.status === "awaiting_approval") && !decision;
-  const approve = useAgentStore((s) => s.approve);
-  const reject = useAgentStore((s) => s.reject);
   const [rejectReason, setRejectReason] = useState("");
-  const doReject = () => reject(rejectReason.trim() || "Rejeitado pelo operador");
+  const approve = () => decide("approve");
+  const doReject = () => decide("reject", rejectReason.trim() || "Rejeitado pelo operador");
 
   useEffect(() => {
     if (!pending) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
-        approve();
+        decide("approve");
       } else if (e.key === "Escape") {
         e.preventDefault();
-        reject(rejectReason.trim() || "Rejeitado pelo operador");
+        decide("reject", rejectReason.trim() || "Rejeitado pelo operador");
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [pending, approve, reject, rejectReason]);
+  }, [pending, rejectReason]);
 
   return (
     <div className="space-y-3">

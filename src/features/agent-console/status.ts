@@ -22,6 +22,7 @@ export const RUN_STATUS: Record<RunStatus, StatusMeta> = {
   awaiting_approval: SESSION_STATUS.awaiting_approval,
   completed: SESSION_STATUS.completed,
   rejected: SESSION_STATUS.rejected,
+  failed: { label: "Falhou", dot: "bg-apple-red", text: "text-apple-red" },
 };
 
 /** Live run status projected onto the session list; idle keeps the stored status. */

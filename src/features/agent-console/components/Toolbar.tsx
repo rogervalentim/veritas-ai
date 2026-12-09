@@ -2,13 +2,13 @@
 
 import { Play, RotateCcw, Square } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
-import { MOCK_RUN } from "../mocks";
+import { startRun, stopRun } from "../agentRun";
+import { ACTIVE_SESSION_ID } from "../mocks";
 import { RUN_STATUS } from "../status";
 import { useAgentStore } from "../useAgentStore";
 
 export function Toolbar() {
   const status = useAgentStore((s) => s.status);
-  const start = useAgentStore((s) => s.start);
   const reset = useAgentStore((s) => s.reset);
   const meta = RUN_STATUS[status];
   const active = status === "streaming" || status === "awaiting_approval";
@@ -17,7 +17,7 @@ export function Toolbar() {
     <header className="flex h-12 shrink-0 items-center gap-3 border-b border-separator bg-sidebar/80 px-4 backdrop-blur-xl">
       <span className="text-[13px] font-semibold tracking-[-0.015em]">Veritas</span>
       <span aria-hidden className="h-4 w-px bg-separator" />
-      <span className="metric truncate text-[12px] text-label-secondary">ses_7f3a</span>
+      <span className="metric truncate text-[12px] text-label-secondary">{ACTIVE_SESSION_ID}</span>
 
       <div
         role="status"
@@ -30,7 +30,7 @@ export function Toolbar() {
 
       <div className="flex items-center gap-1.5">
         {active ? (
-          <ToolbarButton label="Parar" onClick={reset} icon={<Square strokeWidth={1.5} className="size-3.5" />} />
+          <ToolbarButton label="Parar" onClick={stopRun} icon={<Square strokeWidth={1.5} className="size-3.5" />} />
         ) : (
           <>
             {status !== "idle" && (
@@ -39,7 +39,7 @@ export function Toolbar() {
             <ToolbarButton
               primary
               label="Executar"
-              onClick={() => start(MOCK_RUN)}
+              onClick={startRun}
               icon={<Play strokeWidth={1.5} className="size-3.5" />}
             />
           </>

@@ -1,10 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { MOCK_SESSIONS } from "./mocks";
+import { sessionsPageSchema } from "@/shared/schemas/api";
 
-/** The session the mock run belongs to. */
-export const ACTIVE_SESSION_ID = "ses_7f3a";
-
-// shortcut: resolves mock data; switch queryFn to GET /api/sessions when the BFF lands
+// shortcut: loads only the first page (max 50); switch to useInfiniteQuery on nextCursor once the history outgrows it
 export function useSessions() {
-  return useQuery({ queryKey: ["sessions"], queryFn: async () => MOCK_SESSIONS });
+  return useQuery({
+    queryKey: ["sessions"],
+    queryFn: async () => {
+      const res = await fetch("/api/sessions?limit=50");
+      if (!res.ok) throw new Error(`GET /api/sessions falhou (${res.status})`);
+      return sessionsPageSchema.parse(await res.json()).items;
+    },
+  });
 }
