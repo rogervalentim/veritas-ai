@@ -40,6 +40,16 @@ Abra [http://localhost:3000/console](http://localhost:3000/console) e clique em 
 | `/`        | Página inicial (provisória)                             |
 | `/console` | Console split-view: sessões, timeline e inspetor técnico |
 
+### BFF
+
+| Endpoint                    | Descrição                                                                 |
+| --------------------------- | ------------------------------------------------------------------------- |
+| `POST /api/agent/run`       | Inicia a sessão `{ sessionId }` e devolve um stream SSE de eventos tipados |
+| `POST /api/agent/decision`  | Aprova ou rejeita a etapa HITL pendente; a execução retoma ou encerra     |
+| `GET /api/sessions`         | Histórico paginado (`?limit=&cursor=`)                                    |
+
+Contratos Zod em `src/shared/schemas/api.ts`. Erros seguem `{ error: { code, message, details? } }`. Parar aborta o fetch, o que aborta `request.signal` e interrompe a geração no servidor.
+
 ## Estrutura
 
 ```
@@ -58,10 +68,11 @@ src/
 
 ```
 idle → streaming → awaiting_approval → streaming → completed
-                          └──────────→ rejected
+           │              └──────────→ rejected
+           └──────────→ failed
 ```
 
-Transições fora dessa ordem são ignoradas. A cobertura fica em `src/features/agent-console/useAgentStore.test.ts`.
+Transições fora dessa ordem são ignoradas. A store é alimentada pelos eventos SSE (`receive`). Testes em `useAgentStore.test.ts`, `sse.test.ts` e `src/app/api/agent/agent.test.ts`.
 
 ## Atalhos
 
@@ -74,9 +85,10 @@ Transições fora dessa ordem são ignoradas. A cobertura fica em `src/features/
 
 **Etapa 1 concluída:** layout split-view com dados mockados, máquina de estados e aprovação/rejeição de ações.
 
+**Etapa 2 concluída:** BFF com Route Handlers, streaming SSE de etapas e tokens, decisões HITL no servidor e histórico via `GET /api/sessions`. O agente ainda é simulado (replay da sessão de demonstração).
+
 Próximas etapas, conforme a `SPEC.md`:
 
-- BFF com Route Handlers e streaming SSE (`/api/agent/*`)
 - Edição do payload antes de aprovar
 - Feedback por etapa e correções inline
 - Página de analytics, página inicial e documentação com SSG
